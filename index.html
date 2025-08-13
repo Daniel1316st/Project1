@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Orderly — מערכת מידע לרשת מזון | דשבורדים</title>
+  <meta name="description" content="Orderly — מערכת מידע המציגה דשבורדים ונתונים רגשי בזמן אמת לרשתות מזון. אתר הדגמה חד-עמודי עם 4 עמודים: בית, דשבורד הנהלה בכירה, דשבורד מנהל מטבח ראשי, דשבורד מנהל שירות הלקוחות." />
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0b1220;          /* רקע כהה אלגנטי */
+      --bg-soft: #0f172a;     /* שכבת רקע שנייה */
+      --card: #11182780;      /* שקיפות עדינה לכרטיסים */
+      --accent: #38bdf8;      /* תכלת */
+      --accent-2: #a78bfa;    /* לבנדר */
+      --text: #e5e7eb;        /* טקסט בהיר */
+      --muted: #a1a1aa;       /* טקסט משני */
+      --border: #1f2937;      /* גבול עדין */
+      --shadow: 0 10px 30px rgba(0,0,0,.35), 0 2px 10px rgba(0,0,0,.25);
+      --radius-xl: 20px;
+      --radius-2xl: 28px;
+      --maxw: 1200px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: 'Heebo', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 800px at 85% -10%, rgba(56,189,248,.20), transparent 60%),
+                  radial-gradient(1000px 600px at -10% 20%, rgba(167,139,250,.18), transparent 60%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    /* Header / Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      backdrop-filter: saturate(150%) blur(12px);
+      background: linear-gradient(180deg, rgba(10,15,25,.85), rgba(10,15,25,.65));
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: var(--maxw);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      font-weight: 700; letter-spacing: .2px; font-size: 1.15rem;
+    }
+    .brand .logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: conic-gradient(from 210deg, var(--accent), var(--accent-2));
+      box-shadow: inset 0 0 20px rgba(255,255,255,.15), var(--shadow);
+    }
+    nav a {
+      color: var(--text); text-decoration: none; font-weight: 500;
+      padding: 10px 14px; border-radius: 12px; display: inline-block;
+      border: 1px solid transparent;
+      transition: all .25s ease;
+    }
+    nav a:hover { border-color: var(--border); transform: translateY(-1px); }
+    nav a.active { background: linear-gradient(135deg, rgba(56,189,248,.15), rgba(167,139,250,.15)); border-color: #1e293b; }
+
+    /* Layout */
+    main { max-width: var(--maxw); margin: 32px auto; padding: 0 20px 48px; }
+
+    .section {
+      display: none; /* מוצג לפי נתיב */
+      animation: fade .35s ease;
+    }
+    .section.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero {
+      display: grid; grid-template-columns: 1.2fr .8fr; gap: 28px; align-items: center;
+    }
+    @media (max-width: 920px) { .hero { grid-template-columns: 1fr; } }
+
+    .card {
+      background: linear-gradient(180deg, rgba(17,24,39,.55), rgba(17,24,39,.35));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-2xl);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px; font-weight: 600; font-size: .9rem;
+      background: linear-gradient(90deg, rgba(56,189,248,.18), rgba(167,139,250,.18));
+      border: 1px solid #1f2a44;
+    }
+
+    h1 { font-size: clamp(1.6rem, 2.8vw, 2.2rem); margin: 8px 0 18px; }
+    h2 { font-size: clamp(1.3rem, 2.2vw, 1.6rem); margin: 0 0 12px; }
+    p.lead { color: #d1d5db; font-size: 1.05rem; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    @media (max-width: 980px) { .grid-3 { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 640px) { .grid-3 { grid-template-columns: 1fr; } }
+
+    .kpi {
+      display: grid; gap: 6px; padding: 16px; border-radius: 18px; border: 1px dashed #233047;
+      background: linear-gradient(180deg, rgba(2,6,23,.45), rgba(2,6,23,.2));
+    }
+    .kpi .title { color: var(--muted); font-size: .95rem; }
+    .kpi .value { font-size: 1.6rem; font-weight: 700; }
+
+    .viz-wrap { margin-top: 14px; border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--border); background: #0b1220; }
+
+    .desc-list { margin: 10px 0 0; padding: 0 18px; color: #cbd5e1; }
+    .desc-list li { margin: 6px 0; }
+
+    footer { max-width: var(--maxw); margin: 32px auto; border-top: 1px solid var(--border); padding: 18px 20px 40px; color: var(--muted); }
+    .foot { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+    .pill { padding: 6px 10px; border: 1px solid var(--border); border-radius: 999px; }
+
+    /* כפתור גלילה למעלה */
+    #toTop {
+      position: fixed; inset-inline-end: 18px; inset-block-end: 18px; z-index: 999;
+      padding: 10px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(17,24,39,.85), rgba(17,24,39,.6));
+      cursor: pointer; display: none; box-shadow: var(--shadow);
+    }
+    #toTop.show { display: inline-flex; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand" aria-label="Orderly">
+        <div class="logo" aria-hidden="true"></div>
+        <span>Orderly · מערכת מידע לרשת מזון</span>
+      </div>
+      <nav aria-label="ניווט ראשי">
+        <a href="#home" data-route>דף הבית</a>
+        <a href="#exec" data-route>דשבורד הנהלה בכירה</a>
+        <a href="#kitchen" data-route>דשבורד מנהל מטבח ראשי</a>
+        <a href="#support" data-route>דשבורד מנהל שירות הלקוחות</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- דף הבית -->
+    <section id="home" class="section active" role="region" aria-labelledby="home-title">
+      <div class="hero">
+        <div class="card">
+          <span class="badge">ברוכים הבאים ל־Orderly</span>
+          <h1 id="home-title">מערכת מידע חכמה לדשבורדים וניתוח נתונים לרשתות מזון</h1>
+          <p class="lead">
+            Orderly היא פלטפורמה עננית שמחברת בין נתוני תפעול, מכירות, מלאי ושביעות רצון לקוחות —
+            ומתרגמת אותם לתובנות בזמן אמת. המערכת מיועדת לרשתות מסעדות וקפטריות,
+            ומאפשרת למקבלי ההחלטות להתמקד בעיקר: שיפור הרווחיות, הייעול התפעולי והעלאת איכות השירות.
+          </p>
+          <div class="grid-3" style="margin-top:14px">
+            <div class="kpi"><span class="title">חיבורי נתונים</span><span class="value">50+ מקורות</span></div>
+            <div class="kpi"><span class="title">רענון בזמן אמת</span><span class="value">~ דקה</span></div>
+            <div class="kpi"><span class="title">משתמשים פעילים</span><span class="value">1,200+</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>מה כלול במערכת?</h2>
+          <ul class="desc-list">
+            <li><strong>דשבורד הנהלה בכירה</strong> — מבט־על על הזמנות, רווחיות ושביעות רצון לאורך זמן, חתכי אזורים וסניפים.</li>
+            <li><strong>דשבורד מנהל מטבח ראשי</strong> — זמני הכנה, ניצולת מטבח, פחת, איכות ומלאי חומרי גלם.</li>
+            <li><strong>דשבורד מנהל שירות הלקוחות</strong> — מדדי NPS/CSAT, זמני תגובה, תדירות פניות ונושאים חוזרים.</li>
+            <li><strong>שיתופיות ואבטחה</strong> — הרשאות לפי תפקיד, שיתוף בטוח והטמעה בקליק בדפדפן.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- דשבורד הנהלה בכירה -->
+    <section id="exec" class="section" role="region" aria-labelledby="exec-title">
+      <div class="card">
+        <h2 id="exec-title">דשבורד הנהלה בכירה</h2>
+        <p class="lead">
+          הדשבורד מציג תמונת־מאקרו של ביצועי הרשת: היקף הזמנות יומי/חודשי, רווחיות לפי אזור וסניף,
+          מגמות שביעות רצון (CSAT/NPS) ופילוח קטגוריות מנות. מטרת הדשבורד היא לאפשר זיהוי מהיר
+          של אזורים חזקים ותתי־אזורים לשיפור.
+        </p>
+        <ul class="desc-list">
+          <li>מגמות הזמנות ורווחיות לאורך זמן עם אפשרות קידוח לסניף.</li>
+          <li>מפת חום רשתית לזיהוי "כיסי" ביצועים.</li>
+          <li>אינדיקטורים ראשיים (KPI) בזמן אמת: הזמנות, שיעור רווח, שביעות רצון.</li>
+        </ul>
+        <div class="viz-wrap">
+          <!-- *** הטמעת Tableau כפי שסיפקת *** -->
+          <div class='tableauPlaceholder' id='viz1755072231152' style='position: relative'><noscript><a href='#'><img alt='ביצועי הרשת - הזמנות, רווחיות ושביעות רצון ' src='https://public.tableau.com/static/images/Bo/Book1_17545082791970/-/1_rss.png' style='border: none' /></a></noscript><object class='tableauViz'  style='display:none;'><param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' /> <param name='embed_code_version' value='3' /> <param name='site_root' value='' /><param name='name' value='Book1_17545082791970/-' /><param name='tabs' value='no' /><param name='toolbar' value='yes' /><param name='static_image' value='https://public.tableau.com/static/images/Bo/Book1_17545082791970/-/1.png' /> <param name='animate_transition' value='yes' /><param name='display_static_image' value='yes' /><param name='display_spinner' value='yes' /><param name='display_overlay' value='yes' /><param name='display_count' value='yes' /><param name='language' value='en-US' /><param name='filter' value='publish=yes' /></object></div>
+          <script type='text/javascript'>
+            var divElement = document.getElementById('viz1755072231152');
+            var vizElement = divElement.getElementsByTagName('object')[0];
+            if ( divElement.offsetWidth > 800 ) { vizElement.style.width='100%';vizElement.style.height=(divElement.offsetWidth*0.75)+'px';}
+            else if ( divElement.offsetWidth > 500 ) { vizElement.style.width='100%';vizElement.style.height=(divElement.offsetWidth*0.75)+'px';}
+            else { vizElement.style.width='100%';vizElement.style.height='1027px';}
+            var scriptElement = document.createElement('script');
+            scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+            if (!document.querySelector("script[src*='viz_v1.js']")) {
+              vizElement.parentNode.insertBefore(scriptElement, vizElement);
+            } else {
+              vizElement.parentNode.insertBefore(document.createComment('viz_v1 already loaded'), vizElement);
+            }
+          </script>
+        </div>
+      </div>
+    </section>
+
+    <!-- דשבורד מנהל מטבח ראשי -->
+    <section id="kitchen" class="section" role="region" aria-labelledby="kitchen-title">
+      <div class="card">
+        <h2 id="kitchen-title">דשבורד מנהל מטבח ראשי</h2>
+        <p class="lead">
+          הדשבורד מסייע לשלוט בביצועי המטבח בזמן אמת: זמני הכנה ממוצעים לפי מנה ושעה ביום,
+          שיעור פחת ועמידה בתקני איכות, השפעת עומסים על SLA, ומדדי מלאי קריטיים. כך ניתן לזהות צווארי בקבוק
+          ולשפר פרודוקטיביות ומינימום החזרות.
+        </p>
+        <ul class="desc-list">
+          <li>פילוח זמני הכנה לפי קטגוריות ומטבחים.</li>
+          <li>מדדי פחת ואיכות מול יעד.</li>
+          <li>מלאי חומרי גלם קריטיים והתרעות.</li>
+        </ul>
+        <div class="viz-wrap">
+          <!-- *** הטמעת Tableau כפי שסיפקת *** -->
+          <div class='tableauPlaceholder' id='viz1755072289243' style='position: relative'><noscript><a href='#'><img alt='דשבורד מנהל מטבח ראשי ' src='https://public.tableau.com/static/images/Bo/Book1_17545082791970/sheet8/1_rss.png' style='border: none' /></a></noscript><object class='tableauViz'  style='display:none;'><param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' /> <param name='embed_code_version' value='3' /> <param name='site_root' value='' /><param name='name' value='Book1_17545082791970/sheet8' /><param name='tabs' value='no' /><param name='toolbar' value='yes' /><param name='static_image' value='https://public.tableau.com/static/images/Bo/Book1_17545082791970/sheet8/1.png' /> <param name='animate_transition' value='yes' /><param name='display_static_image' value='yes' /><param name='display_spinner' value='yes' /><param name='display_overlay' value='yes' /><param name='display_count' value='yes' /><param name='language' value='en-US' /><param name='filter' value='publish=yes' /></object></div>
+          <script type='text/javascript'>
+            var divElement = document.getElementById('viz1755072289243');
+            var vizElement = divElement.getElementsByTagName('object')[0];
+            if ( divElement.offsetWidth > 800 ) { vizElement.style.width='100%';vizElement.style.height=(divElement.offsetWidth*0.75)+'px';}
+            else if ( divElement.offsetWidth > 500 ) { vizElement.style.width='100%';vizElement.style.height=(divElement.offsetWidth*0.75)+'px';}
+            else { vizElement.style.width='100%';vizElement.style.height='827px';}
+            var scriptElement = document.createElement('script');
+            scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+            if (!document.querySelector("script[src*='viz_v1.js']")) {
+              vizElement.parentNode.insertBefore(scriptElement, vizElement);
+            } else {
+              vizElement.parentNode.insertBefore(document.createComment('viz_v1 already loaded'), vizElement);
+            }
+          </script>
+        </div>
+      </div>
+    </section>
+
+    <!-- דשבורד מנהל שירות הלקוחות -->
+    <section id="support" class="section" role="region" aria-labelledby="support-title">
+      <div class="card">
+        <h2 id="support-title">דשבורד מנהל שירות הלקוחות</h2>
+        <p class="lead">
+          הדשבורד מתמקד בחוויית הלקוח ובאפקטיביות הטיפול: מדדי שביעות רצון (CSAT/NPS), זמני תגובה
+          ופתרון, נפח פניות לפי נושא וערוץ (טלפון/צ׳ט/ווטסאפ), וזיהוי מגמות חוזרות בסניפים.
+        </p>
+        <ul class="desc-list">
+          <li>מגמות CSAT/NPS לפי אזור וסניף.</li>
+          <li>זמני תגובה ו־SLA לפי ערוץ פניה.</li>
+          <li>התפלגות נושאים חוזרים והמלצות לשיפור.</li>
+        </ul>
+        <div class="viz-wrap">
+          <!-- *** הטמעת Tableau כפי שסיפקת *** -->
+          <div class='tableauPlaceholder' id='viz1755072321374' style='position: relative'><noscript><a href='#'><img alt='מנהל שירות לקוחות ' src='https://public.tableau.com/static/images/Bo/Book1_17545082791970/sheet12/1_rss.png' style='border: none' /></a></noscript><object class='tableauViz'  style='display:none;'><param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' /> <param name='embed_code_version' value='3' /> <param name='site_root' value='' /><param name='name' value='Book1_17545082791970/sheet12' /><param name='tabs' value='no' /><param name='toolbar' value='yes' /><param name='static_image' value='https://public.tableau.com/static/images/Bo/Book1_17545082791970/sheet12/1.png' /> <param name='animate_transition' value='yes' /><param name='display_static_image' value='yes' /><param name='display_spinner' value='yes' /><param name='display_overlay' value='yes' /><param name='display_count' value='yes' /><param name='language' value='en-US' /><param name='filter' value='publish=yes' /></object></div>
+          <script type='text/javascript'>
+            var divElement = document.getElementById('viz1755072321374');
+            var vizElement = divElement.getElementsByTagName('object')[0];
+            if ( divElement.offsetWidth > 800 ) { vizElement.style.minWidth='420px';vizElement.style.maxWidth='100%';vizElement.style.minHeight='587px';vizElement.style.maxHeight=(divElement.offsetWidth*0.75)+'px';}
+            else if ( divElement.offsetWidth > 500 ) { vizElement.style.minWidth='420px';vizElement.style.maxWidth='100%';vizElement.style.minHeight='587px';vizElement.style.maxHeight=(divElement.offsetWidth*0.75)+'px';}
+            else { vizElement.style.width='100%';vizElement.style.height='977px';}
+            var scriptElement = document.createElement('script');
+            scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+            if (!document.querySelector("script[src*='viz_v1.js']")) {
+              vizElement.parentNode.insertBefore(scriptElement, vizElement);
+            } else {
+              vizElement.parentNode.insertBefore(document.createComment('viz_v1 already loaded'), vizElement);
+            }
+          </script>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot">
+      <span class="pill">© <span id="year"></span> Orderly. כל הזכויות שמורות.</span>
+      <span class="pill">גרסת הדגמה · HTML אחד</span>
+    </div>
+  </footer>
+
+  <button id="toTop" aria-label="גלול לראש הדף">⬆︎</button>
+
+  <noscript>
+    <div style="max-width: var(--maxw); margin: 20px auto; padding: 12px 20px; border:1px solid var(--border); border-radius: 12px; background:#111827;color:#e5e7eb;">
+      שימו לב: כדי לצפות בדשבורדים המוטמעים יש להפעיל JavaScript בדפדפן.
+    </div>
+  </noscript>
+
+  <script>
+    // ניווט SPA בסיסי באמצעות hash
+    const routes = ['home','exec','kitchen','support'];
+    function mountRoute() {
+      const hash = (location.hash || '#home').slice(1);
+      routes.forEach(id => {
+        const section = document.getElementById(id);
+        const link = document.querySelector(`nav a[href="#${id}"]`);
+        if (section) section.classList.toggle('active', id === hash);
+        if (link) link.classList.toggle('active', id === hash);
+      });
+      // גלילה למעלה בכל מעבר
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    window.addEventListener('hashchange', mountRoute);
+    window.addEventListener('DOMContentLoaded', () => {
+      mountRoute();
+      document.getElementById('year').textContent = new Date().getFullYear();
+    });
+
+    // כפתור גלילה לראש הדף
+    const toTop = document.getElementById('toTop');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 300) toTop.classList.add('show'); else toTop.classList.remove('show');
+    });
+    toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  </script>
+</body>
+</html>
